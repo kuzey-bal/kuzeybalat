@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>kuzey balat :)</title>
+<style>
+  :root{
+    --bg:#050608;
+    --terminal:#071014;
+    --neon:#39ff14;
+    --muted:#9aa7a0;
+    --accent:#00e6ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Courier New", Courier, monospace;
+    background: radial-gradient(ellipse at 20% 20%, rgba(0,230,255,0.03), transparent 10%),
+                radial-gradient(ellipse at 80% 80%, rgba(57,255,20,0.02), transparent 10%),
+                var(--bg);
+    color:var(--neon);
+    overflow:hidden;
+  }
+
+  /* matrix rain */
+  #matrix{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:0.45;
+  }
+
+  /* center terminal */
+  .term-wrap{
+    position:relative;
+    z-index:2;
+    width:min(940px,94%);
+    margin:6vh auto;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.35));
+    border:1px solid rgba(57,255,20,0.07);
+    border-radius:12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+    overflow:hidden;
+  }
+
+  .term-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 14px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.06));
+    border-bottom:1px solid rgba(255,255,255,0.02);
+  }
+  .dots{display:inline-flex;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.06);box-shadow:0 1px 0 rgba(255,255,255,0.02)}
+  .dot.red{background:#ff5f56}
+  .dot.yellow{background:#ffbd2e}
+  .dot.green{background:#27c93f}
+
+  .term-body{
+    padding:28px;
+    min-height:320px;
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    gap:24px;
+    align-items:start;
+  }
+
+  /* left: big hacker text / terminal */
+  .left{
+    background:linear-gradient(180deg, rgba(2,6,12,0.6), rgba(2,6,12,0.3));
+    border-radius:8px;
+    padding:22px;
+    color:var(--neon);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .bigline{
+    font-size:clamp(28px,6.6vw,64px);
+    letter-spacing:2px;
+    font-weight:700;
+    line-height:1;
+    text-shadow: 0 0 18px rgba(57,255,20,0.12), 0 0 36px rgba(0,230,255,0.03);
+  }
+
+  /* "glitch" overlay */
+  .glitch{
+    position:absolute;
+    top:18%;
+    left:6%;
+    right:6%;
+    pointer-events:none;
+    mix-blend-mode:screen;
+    opacity:0.18;
+    font-weight:900;
+    transform-origin:left top;
+    filter:blur(0.6px);
+  }
+
+  /* right: info panel */
+  .right{
+    background:linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.05));
+    border-radius:8px;
+    padding:16px;
+    color:var(--muted);
+    font-size:13px;
+    border:1px solid rgba(255,255,255,0.02);
+    height:100%;
+  }
+  .meta{display:flex;flex-direction:column;gap:8px}
+  .meta .row{display:flex;justify-content:space-between;align-items:center}
+  .meta .label{color:rgba(255,255,255,0.12);font-size:12px}
+  .progress{
+    height:8px;
+    background:rgba(255,255,255,0.03);
+    border-radius:6px;
+    margin-top:6px;
+    overflow:hidden;
+  }
+  .progress > i{
+    display:block;
+    height:100%;
+    width:48%;
+    background:linear-gradient(90deg, rgba(0,230,255,0.18), rgba(57,255,20,0.12));
+    transform-origin:left;
+    animation:progress 3s linear infinite;
+  }
+  @keyframes progress{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+  /* typing cursor */
+  .typing{display:inline-block;white-space:pre}
+  .cursor{
+    display:inline-block;
+    width:10px;
+    height:1.2em;
+    background:var(--neon);
+    margin-left:6px;
+    animation:blink 700ms steps(2) infinite;
+    vertical-align:middle;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  /* footer small */
+  .footer{
+    padding:14px;
+    text-align:center;
+    font-size:12px;
+    color:rgba(255,255,255,0.08);
+  }
+
+  /* responsive */
+  @media (max-width:820px){
+    .term-body{grid-template-columns: 1fr}
+    .right{order:2}
+  }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="term-wrap" role="main" aria-label="Hacker prank page">
+  <div class="term-top">
+    <div class="dots">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+    </div>
+    <div style="margin-left:8px;color:var(--muted);font-size:13px">kuzey@balat.local — ~/public_html</div>
+  </div>
+
+  <div class="term-body">
+    <div class="left">
+      <div id="big" class="bigline" aria-hidden="true"></div>
+      <div class="glitch" id="glitch1" aria-hidden="true"></div>
+      <div class="glitch" id="glitch2" aria-hidden="true"></div>
+
+      <div style="margin-top:18px;color:var(--muted);font-size:14px">
+        <span class="typing" id="typing"></span><span class="cursor" id="cursor"></span>
+      </div>
+    </div>
+
+    <div class="right" aria-hidden="true">
+      <div class="meta">
+        <div class="row"><div class="label">HOST</div><div>kuzey-balat.local</div></div>
+        <div class="row"><div class="label">STATUS</div><div style="color:var(--accent)">INTRUSION SIMULATED</div></div>
+        <div class="row"><div class="label">TIME</div><div id="time">--:--:--</div></div>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+
+      <div style="font-size:13px;color:var(--muted);line-height:1.45">
+        Dizayn: terminal görünümü · Efekt: matrix ve glitch · Bu sayfa gerçek bir saldırı değildir.
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="label">Simulated upload</div>
+        <div class="progress" aria-hidden="true"><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Küçük prank: "kuzey balat :) rat yedin" — Sadece görsel eğlence.</div>
+</div>
+
+<script>
+/* MATRIX RAIN */
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resize, {passive:true});
+resize();
+
+const cols = Math.floor(canvas.width / 14);
+const ypos = Array.from({length: cols}).map(()=>Math.random()*canvas.height);
+
+function matrixTick(){
+  ctx.fillStyle = 'rgba(5,6,8,0.15)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = '#0f3'; // soft green
+  ctx.font = '13px monospace';
+  for(let i=0;i<ypos.length;i++){
+    const text = String.fromCharCode(33 + Math.random()*80);
+    const x = i*14;
+    ctx.fillText(text, x, ypos[i]);
+    ypos[i] += 14 + Math.random()*6;
+    if(ypos[i] > canvas.height + 50) ypos[i] = -10;
+  }
+  requestAnimationFrame(matrixTick);
+}
+matrixTick();
+
+/* TYPING & GLITCH EFFECTS */
+const big = document.getElementById('big');
+const typing = document.getElementById('typing');
+const cursor = document.getElementById('cursor');
+const glitch1 = document.getElementById('glitch1');
+const glitch2 = document.getElementById('glitch2');
+
+const targetText = 'kuzey balat :) rat yedin';
+big.textContent = targetText; // visible large text
+
+// small typewriter line
+const typeSequence = [
+  'Establishing connection to kuzey-balat.local',
+  'Handshake: OK',
+  'Injecting payload...',
+  'Privilege escalation: simulated',
+  '----',
+  targetText.toUpperCase()
+];
+
+let idx = 0, char = 0;
+function typeNext(){
+  if(idx >= typeSequence.length) return;
+  const line = typeSequence[idx];
+  if(char <= line.length){
+    typing.textContent = line.slice(0,char);
+    char++;
+    setTimeout(typeNext, 40 + Math.random()*80);
+  } else {
+    // pause then next
+    idx++;
+    char = 0;
+    setTimeout(typeNext, 700);
+    // add glitch snapshot
+    doGlitchSnapshot(line);
+  }
+}
+typeNext();
+
+// cursor blink control (slower when typing ends)
+let blinkInterval = setInterval(()=>{
+  cursor.style.opacity = cursor.style.opacity === '0' ? '1' : '0';
+},600);
+
+function doGlitchSnapshot(text){
+  glitch1.style.left = (6 + Math.random()*6) + '%';
+  glitch1.style.top = (10 + Math.random()*60) + 'px';
+  glitch1.style.fontSize = (18 + Math.random()*24) + 'px';
+  glitch1.textContent = text.repeat(1);
+  glitch1.style.opacity = 0.12 + Math.random()*0.18;
+  glitch1.style.transform = 'skewX(' + (Math.random()*6-3) + 'deg)';
+  glitch2.style.left = (4 + Math.random()*60) + '%';
+  glitch2.style.top = (40 + Math.random()*60) + 'px';
+  glitch2.style.fontSize = (12 + Math.random()*22) + 'px';
+  glitch2.textContent = text.split('').reverse().join('');
+  glitch2.style.opacity = 0.08 + Math.random()*0.12;
+  glitch2.style.transform = 'skewX(' + (Math.random()*10-5) + 'deg)';
+  // fade
+  setTimeout(()=>{ glitch1.style.opacity = '0'; glitch2.style.opacity = '0'; }, 1200 + Math.random()*900);
+}
+
+/* TIME */
+const timeEl = document.getElementById('time');
+function tickTime(){
+  const d = new Date();
+  const s = n => String(n).padStart(2,'0');
+  timeEl.textContent = ${s(d.getHours())}:${s(d.getMinutes())}:${s(d.getSeconds())};
+}
+tickTime();
+setInterval(tickTime,1000);
+
+/* CLICK TO TOGGLE FULL GLITCH (visual only) */
+let fullGlitch = false;
+document.body.addEventListener('click', ()=>{
+  fullGlitch = !fullGlitch;
+  if(fullGlitch){
+    document.body.style.filter = 'contrast(1.2) hue-rotate(10deg)';
+    canvas.style.opacity = 0.85;
+  } else {
+    document.body.style.filter = '';
+    canvas.style.opacity = 0.45;
+  }
+});
+
+/* Accessibility: reduce motion respects preference */
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+if(mq.matches){
+  // disable heavy animations
+  canvas.style.opacity = 0.25;
+  document.getElementById('cursor').style.display = 'none';
+}
+</script>
+</body>
+</html>
